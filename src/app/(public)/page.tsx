@@ -10,7 +10,7 @@ const img = (tag: string, n: number) => `https://loremflickr.com/1000/800/${tag}
 const trust = [[Sprout, 'Direct from farmers', 'Buy from the group that grows it.'], [Scale, 'Transparent pricing', 'One price per kg, delivery shown.'], [Sun, 'Fresh seasonal produce', 'Picked after you reserve.'], [ShieldCheck, 'Secure pre-orders', 'Verified farms and online payment.']] as const;
 export default function Home() {
   const [list, setList] = useState<Batch[]>();
-  useEffect(() => { BatchService.getBatches({ limit: 6, available: true }).then((r) => setList(r.items)); }, []);
+  useEffect(() => { BatchService.getBatches({ limit: 6, available: true }).then((r) => setList(r.items)).catch(() => setList([])); }, []);
   return <MotionConfig reducedMotion="user"><div className="space-y-20">
     <section className="wrap grid items-center gap-10 pt-12 lg:grid-cols-[1fr_1.1fr]">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5"><p className="font-medium text-leaf">Direct from Bangladeshi farms</p>

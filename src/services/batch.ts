@@ -1,18 +1,10 @@
-import { batches } from '@/mocks/batches';
+import { api } from '@/lib/api/client';
 import type { Batch, BatchQuery, Page } from '@/types';
-const wait = () => new Promise((r) => setTimeout(r, 400));
 export const BatchService = {
   async getBatches(q: BatchQuery = {}): Promise<Page<Batch>> {
-    await wait();
-    const term = q.search?.toLowerCase() ?? '';
-    const found = batches.filter((b) => b.status === 'open' && (!q.available || b.availableKg > 0)
-      && (!term || `${b.title} ${b.cropName}`.toLowerCase().includes(term))
-      && (!q.category || b.category === q.category) && (!q.district || b.district === q.district));
-    found.sort((a, b) => q.sort === 'price-asc' ? a.pricePerKg - b.pricePerKg : q.sort === 'price-desc' ? b.pricePerKg - a.pricePerKg
-      : q.sort === 'harvest' ? a.harvestDate.localeCompare(b.harvestDate) : b.createdAt.localeCompare(a.createdAt));
-    const limit = q.limit ?? 9, totalPages = Math.max(1, Math.ceil(found.length / limit));
-    const page = Math.min(totalPages, Math.max(1, q.page || 1));
-    return { items: found.slice((page - 1) * limit, page * limit), total: found.length, page, totalPages };
+    const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+    const r = await api(`/batches?${params}`);
+    return { items: r.data, total: r.pagination.total, page: r.pagination.page, totalPages: r.pagination.totalPages };
   },
-  async getBatchById(id: string) { await wait(); return batches.find((b) => b.id === id) ?? null; },
+  async getBatchById(id: string): Promise<Batch> { return (await api(`/batches/${id}`)).data; },
 };
