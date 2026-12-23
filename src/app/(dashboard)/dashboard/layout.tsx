@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, LayoutDashboard, Package, CreditCard, User, Home, LogOut } from 'lucide-react';
+import { Menu, LayoutDashboard, Package, CreditCard, User, Home, LogOut, type LucideIcon } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { authClient } from '@/lib/auth/client';
-const shared = [['/dashboard/profile', 'Profile', User], ['/', 'Home', Home]] as const;
-const menus = { user: [['/dashboard/user', 'Overview', LayoutDashboard], ['/dashboard/user/orders', 'My Orders', Package], ['/dashboard/user/payments', 'Payment History', CreditCard], ...shared], operator: shared, admin: shared };
+type Item = [string, string, LucideIcon];
+const shared: Item[] = [['/dashboard/profile', 'Profile', User], ['/', 'Home', Home]];
+const menus: Record<'user' | 'operator' | 'admin', Item[]> = { user: [['/dashboard/user', 'Overview', LayoutDashboard], ['/dashboard/user/orders', 'My Orders', Package], ['/dashboard/user/payments', 'Payment History', CreditCard], ...shared], operator: shared, admin: shared };
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data, isPending } = authClient.useSession(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false);
   const user = data?.user, role = (user?.role ?? 'user') as keyof typeof menus;
