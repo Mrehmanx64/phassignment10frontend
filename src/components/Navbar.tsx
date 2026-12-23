@@ -16,7 +16,7 @@ export default function Navbar() {
         {[['/', 'Home'], ['/batches', 'Harvest Batches'], ['/ai-assistant', 'AI Assistant'], ['/about', 'About']].map(([href, label]) =>
           <li key={href}><Link href={href} onClick={() => setOpen(false)} className={(href === '/' ? path === '/' : path.startsWith(href)) ? 'border-b-2 border-harvest font-semibold text-forest' : 'text-muted hover:text-forest'}>{label}</Link></li>)}
         {user ? <li><details className="relative"><summary className="flex cursor-pointer items-center gap-2">{user.image ? <img src={user.image} alt="" className="size-8 rounded-full object-cover" /> : <span className="grid size-8 place-items-center rounded-full bg-forest text-white">{user.name[0]}</span>}{user.name}<span className="rounded bg-harvest/20 px-2 text-xs">{user.role}</span></summary>
-          <div className="right-0 z-10 mt-2 flex w-44 flex-col gap-3 rounded-lg border border-line bg-white p-4 md:absolute"><Link href={`/dashboard/${user.role}`}>Dashboard</Link><Link href="/dashboard/profile">Profile</Link>
+          <div className="right-0 z-10 mt-2 flex w-44 flex-col gap-3 rounded-lg border border-line bg-white p-4 md:absolute"><Link href="/dashboard">Dashboard</Link><Link href="/dashboard/profile">Profile</Link>
             <button className="text-left text-danger" onClick={async () => { await authClient.signOut(); toast.success('Logged out'); }}>Logout</button></div></details></li>
           : <><li><Link href="/login">Login</Link></li><li><Link href="/register" className="btn">Register</Link></li></>}</ul></nav></header>;
 }
