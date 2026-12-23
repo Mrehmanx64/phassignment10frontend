@@ -2,17 +2,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, LayoutDashboard, Package, CreditCard, User, Home, LogOut, type LucideIcon } from 'lucide-react';
+import { Menu, LayoutDashboard, Package, CreditCard, User, Home, LogOut, PlusCircle, type LucideIcon } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { authClient } from '@/lib/auth/client';
 type Item = [string, string, LucideIcon];
 const shared: Item[] = [['/dashboard/profile', 'Profile', User], ['/', 'Home', Home]];
-const menus: Record<'user' | 'operator' | 'admin', Item[]> = { user: [['/dashboard/user', 'Overview', LayoutDashboard], ['/dashboard/user/orders', 'My Orders', Package], ['/dashboard/user/payments', 'Payment History', CreditCard], ...shared], operator: shared, admin: shared };
+const menus: Record<'user' | 'operator' | 'admin', Item[]> = { user: [['/dashboard/user', 'Overview', LayoutDashboard], ['/dashboard/user/orders', 'My Orders', Package], ['/dashboard/user/payments', 'Payment History', CreditCard], ...shared], operator: [['/dashboard/operator', 'Overview', LayoutDashboard], ['/dashboard/operator/add-batch', 'Add Batch', PlusCircle], ['/dashboard/operator/my-batches', 'My Batches', Package], ...shared], admin: shared };
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data, isPending } = authClient.useSession(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false);
   const user = data?.user, role = (user?.role ?? 'user') as keyof typeof menus;
   const allowed = !!user && (path === '/dashboard/profile' || path === `/dashboard/${role}` || path.startsWith(`/dashboard/${role}/`));
-  useEffect(() => { if (!isPending && !allowed) router.replace(!user ? `/login?next=${path}` : role === 'user' ? '/dashboard/user' : '/dashboard/profile'); }, [isPending, allowed, user, role, path, router]);
+  useEffect(() => { if (!isPending && !allowed) router.replace(!user ? `/login?next=${path}` : role !== 'admin' ? `/dashboard/${role}` : '/dashboard/profile'); }, [isPending, allowed, user, role, path, router]);
   useEffect(() => setOpen(false), [path]);
   if (!allowed) return <div className="grid min-h-screen place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-line border-t-forest" role="status" aria-label="Loading" /></div>;
   return <div className="min-h-screen md:flex">

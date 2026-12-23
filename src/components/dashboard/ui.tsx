@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api/client';
 export function useApi<T>(path: string) {
-  const [data, setData] = useState<T>(), [error, setError] = useState('');
-  useEffect(() => { api(path).then((r) => setData(r.data)).catch((e) => setError(e.message)); }, [path]);
-  return { data, error };
+  const [data, setData] = useState<T>(), [error, setError] = useState(''), [n, setN] = useState(0);
+  useEffect(() => { api(path).then((r) => setData(r.data)).catch((e) => setError(e.message)); }, [path, n]);
+  return { data, error, reload: () => setN((v) => v + 1) };
 }
 export const PageHeader = ({ title, text }: { title: string; text: string }) => <header><h1 className="text-2xl md:text-3xl">{title}</h1><p className="text-muted">{text}</p></header>;
 export const StatCard = ({ label, value }: { label: string; value: React.ReactNode }) => <div className="rounded-xl border border-line border-t-4 border-t-harvest bg-white p-5"><p className="text-sm text-muted">{label}</p><p className="font-display text-3xl font-bold text-forest">{value}</p></div>;
@@ -20,3 +20,5 @@ export function DataTable<T extends { _id: string }>({ rows, columns, error, emp
       <tbody>{rows.map((r) => <tr key={r._id} className="border-t border-line hover:bg-paper">{columns.map(([h, cell]) => <td key={h} className="p-3">{cell(r)}</td>)}</tr>)}</tbody></table></div>
     <div className="space-y-3 md:hidden">{rows.map((r) => <dl key={r._id} className="space-y-2 rounded-xl border border-line bg-white p-4 text-sm">{columns.map(([h, cell]) => <div key={h} className="flex items-center justify-between gap-3"><dt className="text-muted">{h}</dt><dd className="min-w-0 break-all text-right">{cell(r)}</dd></div>)}</dl>)}</div></>;
 }
+export const Modal = ({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) => <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === 'Escape' && close()}>
+  <div className="max-h-full w-full max-w-2xl space-y-4 overflow-y-auto rounded-xl bg-white p-6"><div className="flex justify-between gap-3"><h2>{title}</h2><button autoFocus className="underline" onClick={close}>Close</button></div>{children}</div></div>;
