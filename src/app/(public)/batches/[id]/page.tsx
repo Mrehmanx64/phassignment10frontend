@@ -17,7 +17,7 @@ function PreOrder({ b, user, close }: { b: Batch; user: any; close: () => void }
   const { register, handleSubmit, control, formState: { errors: e, isSubmitting } } = useForm({ resolver: zodResolver(schema), defaultValues: { phone: user.phone ?? '', deliveryDistrict: user.district ?? '', deliveryAddress: user.address ?? '', quantityKg: b.minOrderKg } });
   const kg = useWatch({ control, name: 'quantityKg' });
   const submit = handleSubmit(async (data) => { try { const r = await api('/orders', { ...data, batchId: b.id }); location.assign(r.data.url); await new Promise(() => {}); } catch (err) { toast.error((err as Error).message); } });
-  const err = (m?: string) => m && <span className="text-sm text-danger">{m}</span>;
+  const err = (m: unknown) => typeof m === "string" && <span className="text-sm text-danger">{m}</span>;
   return <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4" role="dialog" aria-modal="true" aria-label="Pre-order" onKeyDown={(k) => k.key === 'Escape' && close()}>
     <form onSubmit={submit} className="grid max-h-full w-full max-w-md gap-3 overflow-y-auto rounded-xl bg-white p-6"><h2>Pre-order</h2>
       <input aria-label="Name" className="field" value={user.name} readOnly /><input aria-label="Email" className="field" value={user.email} readOnly />
