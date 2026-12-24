@@ -13,7 +13,7 @@ function Result() {
     <span className={`grid size-20 place-items-center rounded-full text-4xl text-white ${ok && !soldOut ? 'bg-leaf' : 'bg-harvest'}`}>{ok ? (soldOut ? '!' : '✓') : '✕'}</span>
     <h1 className="text-3xl">{soldOut ? 'Sold out: refund pending' : ok ? 'Payment confirmed' : result === 'fail' ? 'Payment failed' : 'Payment cancelled'}</h1>
     <p className="text-muted">{soldOut ? 'The last kilograms went before your payment finished.' : ok ? 'Your harvest is reserved.' : 'The order was not completed. You can place it again.'}</p>
-    {order && <p>{order.batchId?.title}<br />{order.quantityKg} kg, ৳{order.totalPrice}<br />Transaction {tran}</p>}
+    {order && <p>{order.batchTitle}<br />{order.quantityKg} kg, ৳{order.totalAmount}<br />Transaction {tran}</p>}
     <Link className="btn" href={ok ? '/dashboard/user/orders' : batch ? `/batches/${batch}` : '/batches'}>{ok ? 'Go to My Orders' : 'Return to batch'}</Link></main>;
 }
 export default function PaymentPage() { return <Suspense><Result /></Suspense>; }

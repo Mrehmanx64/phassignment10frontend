@@ -12,16 +12,16 @@ import { authClient } from '@/lib/auth/client';
 import { districts } from '@/lib/constants/districts';
 import type { Batch } from '@/types';
 function PreOrder({ b, user, close }: { b: Batch; user: any; close: () => void }) {
-  const schema = z.object({ phone: z.string().min(8, 'Enter a phone number'), deliveryDistrict: z.string().min(1, 'Choose a district'), deliveryAddress: z.string().min(5, 'Enter your address'),
+  const schema = z.object({ buyerPhone: z.string().min(8, 'Enter a phone number'), deliveryDistrict: z.string().min(1, 'Choose a district'), deliveryAddress: z.string().min(5, 'Enter your address'),
     quantityKg: z.number('Enter a quantity').int('Whole kg only').min(b.minOrderKg, `Minimum ${b.minOrderKg} kg`).max(b.availableKg, `Only ${b.availableKg} kg left`) });
-  const { register, handleSubmit, control, formState: { errors: e, isSubmitting } } = useForm({ resolver: zodResolver(schema), defaultValues: { phone: user.phone ?? '', deliveryDistrict: user.district ?? '', deliveryAddress: user.address ?? '', quantityKg: b.minOrderKg } });
+  const { register, handleSubmit, control, formState: { errors: e, isSubmitting } } = useForm({ resolver: zodResolver(schema), defaultValues: { buyerPhone: user.phone ?? '', deliveryDistrict: user.district ?? '', deliveryAddress: user.address ?? '', quantityKg: b.minOrderKg } });
   const kg = useWatch({ control, name: 'quantityKg' });
   const submit = handleSubmit(async (data) => { try { const r = await api('/orders', { ...data, batchId: b.id }); location.assign(r.data.url); await new Promise(() => {}); } catch (err) { toast.error((err as Error).message); } });
   const err = (m: unknown) => typeof m === "string" && <span className="text-sm text-danger">{m}</span>;
   return <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4" role="dialog" aria-modal="true" aria-label="Pre-order" onKeyDown={(k) => k.key === 'Escape' && close()}>
     <form onSubmit={submit} className="grid max-h-full w-full max-w-md gap-3 overflow-y-auto rounded-xl bg-white p-6"><h2>Pre-order</h2>
       <input aria-label="Name" className="field" value={user.name} readOnly /><input aria-label="Email" className="field" value={user.email} readOnly />
-      <input aria-label="Phone" autoFocus placeholder="Phone" className="field" {...register('phone')} />{err(e.phone?.message)}
+      <input aria-label="Phone" autoFocus placeholder="Phone" className="field" {...register('buyerPhone')} />{err(e.buyerPhone?.message)}
       <select aria-label="District" className="field" {...register('deliveryDistrict')}><option value="">District</option>{districts.map((d: string) => <option key={d}>{d}</option>)}</select>{err(e.deliveryDistrict?.message)}
       <textarea aria-label="Address" placeholder="Delivery address" className="field" {...register('deliveryAddress')} />{err(e.deliveryAddress?.message)}
       <label>Quantity (kg)<input type="number" className="field w-full" {...register('quantityKg', { valueAsNumber: true })} /></label>{err(e.quantityKg?.message)}
