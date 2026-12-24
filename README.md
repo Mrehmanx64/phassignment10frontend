@@ -4,9 +4,13 @@ Farm-to-home harvest pre-order platform. Verified farmer groups sell an upcoming
 
 ## Live URL and test accounts
 - Live URL: TODO
-- Admin: TODO
-- Operator: TODO
-- Buyer: TODO
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@krishihaat.test | admin123 |
+| Operator (verified) | barind@krishihaat.test | barind123 |
+| Operator (pending) | pending@krishihaat.test | pending123 |
+| Buyer 1 to 5 | buyer1@krishihaat.test to buyer5@krishihaat.test | buyer123 |
 
 ## Key features
 - Browse, search, filter, sort and paginate open harvest batches
