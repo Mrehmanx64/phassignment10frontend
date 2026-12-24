@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { CountUp } from '@/components/motion';
 import { api } from '@/lib/api/client';
 export function useApi<T>(path: string) {
   const [data, setData] = useState<T>(), [error, setError] = useState(''), [n, setN] = useState(0);
@@ -7,7 +8,7 @@ export function useApi<T>(path: string) {
   return { data, error, reload: () => setN((v) => v + 1) };
 }
 export const PageHeader = ({ title, text }: { title: string; text: string }) => <header><h1 className="text-2xl md:text-3xl">{title}</h1><p className="text-muted">{text}</p></header>;
-export const StatCard = ({ label, value }: { label: string; value: React.ReactNode }) => <div className="rounded-xl border border-line border-t-4 border-t-harvest bg-white p-5"><p className="text-sm text-muted">{label}</p><p className="font-display text-3xl font-bold text-forest">{value}</p></div>;
+export const StatCard = ({ label, value }: { label: string; value: React.ReactNode }) => <div className="rounded-xl border border-line border-t-4 border-t-harvest bg-white p-5"><p className="text-sm text-muted">{label}</p><p className="font-display text-3xl font-bold text-forest">{typeof value === 'number' ? <CountUp value={value} /> : value}</p></div>;
 const tone: Record<string, string> = { confirmed: 'bg-leaf/15 text-forest', paid: 'bg-leaf/15 text-forest', delivered: 'bg-forest text-white', VALID: 'bg-leaf/15 text-forest', dispatched: 'bg-harvest/25', pending: 'bg-harvest/25', refund_pending: 'bg-harvest/25' };
 export const StatusBadge = ({ value }: { value: string }) => <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${tone[value] ?? 'bg-danger/15 text-danger'}`}>{value.replace('_', ' ')}</span>;
 export type Column<T> = [string, (row: T) => React.ReactNode];
