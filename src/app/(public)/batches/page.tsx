@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import BatchCard, { Skeletons } from '@/components/BatchCard';
+import { Reveal } from '@/components/motion';
 import { BatchService } from '@/services/batch';
 import { districts } from '@/lib/constants/districts';
 import type { Batch, Page } from '@/types';
@@ -19,7 +20,7 @@ function Market() {
       {select('sort', 'Newest', [['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['harvest', 'Harvest date: soonest']])}
       {qs && <button className="underline" onClick={() => router.push('/batches')}>Clear filters</button>}</div>
     {failed ? <p role="alert">Could not load batches. Reload the page to try again.</p> : !data ? <Skeletons /> : !data.items.length ? <p className="rounded-xl border border-line bg-white p-12 text-center">No harvests match. Clear the filters to see all open batches.</p>
-      : <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{data.items.map((b) => <BatchCard key={b.id} batch={b} />)}</div>}
+      : <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{data.items.map((b, i) => <Reveal key={b.id} delay={(i % 3) * 0.08} className="h-full"><BatchCard batch={b} /></Reveal>)}</div>}
     {data && data.totalPages > 1 && <div className="flex justify-center gap-2"><button className="btn btn-alt" disabled={data.page === 1} onClick={() => set('page', String(data.page - 1))}>Previous</button>
       {Array.from({ length: data.totalPages }, (_, i) => <button key={i} className={data.page === i + 1 ? 'btn' : 'btn btn-alt'} onClick={() => set('page', String(i + 1))}>{i + 1}</button>)}
       <button className="btn btn-alt" disabled={data.page === data.totalPages} onClick={() => set('page', String(data.page + 1))}>Next</button></div>}
