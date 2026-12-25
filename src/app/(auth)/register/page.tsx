@@ -23,5 +23,6 @@ export default function Register() {
     <select aria-label="District" className="field" {...register('district')}><option value="">District</option>{districts.map((d: string) => <option key={d}>{d}</option>)}</select><span className="text-sm text-danger">{e.district?.message}</span>
     <select aria-label="Account type" className="field" {...register('role')}><option value="user">User (Buyer)</option><option value="operator">Operator (Farmer Group)</option></select>
     {role === 'operator' && input('farmName', 'Farm / Group name')}
-    <button className="btn" disabled={isSubmitting}>Register</button><Link href="/login" className="underline">Have an account? Login</Link></form>;
+    <button className="btn" disabled={isSubmitting}>Register</button><button type="button" className="btn btn-alt" onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: `${location.origin}/dashboard` })}>Sign up with Google</button>
+    <p className="text-sm text-muted">Google sign-up creates a buyer account. Farmer groups, please use the form.</p><Link href="/login" className="underline">Have an account? Login</Link></form>;
 }
