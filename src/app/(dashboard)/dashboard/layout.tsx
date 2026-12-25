@@ -13,8 +13,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const user = data?.user, role = (user?.role ?? 'user') as keyof typeof menus;
   const allowed = !!user && (path === '/dashboard/profile' || path === `/dashboard/${role}` || path.startsWith(`/dashboard/${role}/`));
   useEffect(() => { if (!isPending && !allowed) router.replace(!user ? `/login?next=${path}` : `/dashboard/${role}`); }, [isPending, allowed, user, role, path, router]);
+  // accounts without contact details (for example Google sign-ups) finish onboarding first
+  const incomplete = allowed && path !== '/dashboard/profile' && !(user?.phone && user?.district);
+  useEffect(() => { if (incomplete) router.replace(`/onboarding?next=${path}`); }, [incomplete, path, router]);
   useEffect(() => setOpen(false), [path]);
-  if (!allowed) return <div className="grid min-h-screen place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-line border-t-forest" role="status" aria-label="Loading" /></div>;
+  if (!allowed || incomplete) return <div className="grid min-h-screen place-items-center"><div className="size-10 animate-spin rounded-full border-4 border-line border-t-forest" role="status" aria-label="Loading" /></div>;
   return <div className="min-h-screen md:flex">
     {open && <button className="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />}
     <aside className={`fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-line bg-white p-4 md:sticky md:top-0 md:flex md:h-screen ${open ? 'flex' : 'hidden'}`}><Logo />
